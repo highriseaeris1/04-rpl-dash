@@ -48,39 +48,62 @@ $page_title = $page_title ?? 'iamsochronically.online';
         readfile() menyisipkan style.css langsung ke dalam HTML.
     -->
     <!--
-        Deteksi tema — SEBELUM paint agar tidak ada FOUC.
-        Script ini inline dan ringkas, tidak bergantung library.
+        Manajemen tema — tiga lapisan prioritas:
+        1. Preferensi manual user (tersimpan di localStorage)
+        2. Preferensi sistem OS (prefers-color-scheme) — real-time
+        3. Fallback: dark mode
+
+        Script dijalankan SEBELUM paint (FOUC prevention).
+        Listener matchMedia aktif hanya jika tidak ada override manual.
     -->
     <script>
+    // --- Helper: terapkan tema dan sinkronkan ikon tombol ---
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        var icon = document.getElementById('theme-icon');
+        if (icon) icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    }
+
+    // --- Deteksi awal (berjalan sebelum paint) ---
     (function () {
-        var html  = document.documentElement;
         var saved = localStorage.getItem('rpl-theme');
         if (saved === 'light' || saved === 'dark') {
-            html.setAttribute('data-theme', saved);
+            // Prioritas 1: preferensi yang disimpan user secara manual
+            document.documentElement.setAttribute('data-theme', saved);
         } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-            html.setAttribute('data-theme', 'light');
+            // Prioritas 2: ikut preferensi sistem
+            document.documentElement.setAttribute('data-theme', 'light');
         } else {
-            html.setAttribute('data-theme', 'dark');
+            // Prioritas 3: fallback dark
+            document.documentElement.setAttribute('data-theme', 'dark');
         }
     })();
 
-    // Toggle tema — dipanggil tombol di header
-    function toggleTheme() {
-        var html    = document.documentElement;
-        var current = html.getAttribute('data-theme') || 'dark';
-        var next    = current === 'dark' ? 'light' : 'dark';
-        html.setAttribute('data-theme', next);
-        localStorage.setItem('rpl-theme', next);
-        // Perbarui ikon matahari/bulan
-        var icon = document.getElementById('theme-icon');
-        if (icon) icon.className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    // --- Listener perubahan tema sistem secara real-time ---
+    // Hanya aktif jika user BELUM menyimpan preferensi manual.
+    // Contoh: user ganti OS dari dark → light saat halaman terbuka.
+    if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+            // Jangan override jika user sudah pilih manual
+            if (localStorage.getItem('rpl-theme')) return;
+            applyTheme(e.matches ? 'dark' : 'light');
+        });
     }
 
-    // Sinkronkan ikon setelah DOM selesai
+    // --- Tombol toggle manual ---
+    // Klik → simpan pilihan ke localStorage → tidak lagi ikut sistem otomatis.
+    // Klik dua kali kembali ke semula (dark→light→dark).
+    function toggleTheme() {
+        var current = document.documentElement.getAttribute('data-theme') || 'dark';
+        var next    = current === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('rpl-theme', next);
+        applyTheme(next);
+    }
+
+    // --- Sinkronkan ikon setelah DOM siap ---
     document.addEventListener('DOMContentLoaded', function () {
-        var icon  = document.getElementById('theme-icon');
         var theme = document.documentElement.getAttribute('data-theme') || 'dark';
-        if (icon) icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+        applyTheme(theme);
     });
     </script>
 
