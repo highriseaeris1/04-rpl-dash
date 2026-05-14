@@ -4,11 +4,16 @@
  *
  * Alur kerja halaman ini:
  * 1. Load includes/header.php → kirim security headers, render <head> + buka glass card
- * 2. Load controllers/StatusController.php → sediakan fungsi checkStatus()
- * 3. Definisikan data kartu (sprint + database admin)
- * 4. Jalankan checkStatus() untuk setiap subdomain
- * 5. Render templates/dashboard_template.php dengan data yang sudah lengkap
- * 6. Load includes/footer.php → tutup glass card + layout, tampilkan copyright
+ * 2. Definisikan data kartu (sprint + database admin) — status awal 'checking'
+ * 3. Render templates/dashboard_template.php
+ * 4. JS client-side fetch status tiap subdomain (bypass Cloudflare/Anubis)
+ * 5. Load includes/footer.php → tutup glass card + layout, tampilkan copyright
+ *
+ * Mengapa status dicek di client-side (bukan PHP):
+ * Subdomain dilindungi Cloudflare + Anubis. PHP server-side request
+ * diperlakukan sebagai bot → diblokir → selalu 'offline' (false negative).
+ * Browser user sudah memiliki Anubis cookie → fetch() lebih akurat.
+ * Teknik: fetch() mode no-cors → server merespons = online, network error = offline.
  *
  * Tidak ada session/login — ini halaman publik.
  * Proteksi bot ditangani di .htaccess (403 + X-Robots-Tag).
@@ -22,20 +27,19 @@ $page_title = 'rpl project links';
 // 1. Load header: security headers + CSS inline + HTML <head> + site header
 require_once __DIR__ . '/includes/header.php';
 
-// 2. Load controller status subdomain
-require_once __DIR__ . '/controllers/StatusController.php';
+// 2. Tidak ada server-side status check — dilakukan client-side JS di template
 
 // ---------------------------------------------------------------
-// 3. DATA KARTU SPRINT
-// Tambah atau kurangi elemen array ini untuk menambah/hapus kartu.
+// 3. DATA KARTU
+// Status selalu 'checking' — JS di template akan memperbarui setelah halaman load.
 //
 // Kunci array:
-//   url   — subdomain tanpa "https://" (dipakai juga sebagai teks link)
-//   label — teks badge kecil di pojok kanan atas kartu
-//   icon  — nama class Bootstrap Icons tanpa prefix "bi " (misal: bi-1-circle-fill)
+//   url   — subdomain tanpa "https://" (juga dirender sebagai teks link)
+//   label — badge kecil di pojok kanan atas kartu
+//   icon  — nama class Bootstrap Icons (contoh: bi-1-circle-fill)
 //   title — judul besar kartu
-//   desc  — deskripsi singkat fitur sprint
-//   status— diisi otomatis oleh checkStatus() di langkah 4
+//   desc  — deskripsi singkat
+//   status— selalu 'checking' — JS yang memperbarui DOM setelah fetch
 // ---------------------------------------------------------------
 $cards = [
     [
@@ -73,23 +77,9 @@ $db_card = [
     'status' => '',
 ];
 
-// ---------------------------------------------------------------
-// 4. CEK STATUS SETIAP SUBDOMAIN
-// checkStatus() mengirim HEAD request dengan timeout 3 detik.
-// Loop menggunakan referensi (&$card) agar nilai 'status' tersimpan.
-// ---------------------------------------------------------------
-foreach ($cards as &$card) {
-    $card['status'] = checkStatus('https://' . $card['url']);
-}
-unset($card); // Hapus referensi agar tidak bocor ke scope berikutnya
+// 4. Status check dilakukan client-side — lihat script di dashboard_template.php
 
-// Cek status database admin
-$db_card['status'] = checkStatus('https://' . $db_card['url']);
-
-// ---------------------------------------------------------------
-// 5. RENDER TEMPLATE
-// $cards dan $db_card sudah lengkap — render tampilan
-// ---------------------------------------------------------------
+// 5. Render template — JS di dalam template akan fetch status tiap kartu
 require_once __DIR__ . '/templates/dashboard_template.php';
 
 // 6. Tutup halaman: tutup glass card + </main> + </body> + </html>

@@ -2,51 +2,70 @@
 /**
  * dashboard_template.php — Template HTML utama dashboard
  *
- * Menampilkan dua kelompok kartu di dalam .main-card yang sudah
- * dibuka oleh header.php:
- *   1. Sprint (rpl1, rpl2, rpl3) — navigasi ke subdomain sprint
- *   2. Tools  (rpl-db)           — database admin
+ * Menampilkan dua kelompok kartu di dalam .main-card:
+ *   1. Sprint (rpl1, rpl2, rpl3)
+ *   2. Tools  (rpl-db)
+ *
+ * Status badge awalnya menampilkan "checking..." (dari PHP).
+ * Script JS di bagian bawah template melakukan fetch() client-side
+ * ke setiap subdomain dan memperbarui DOM secara langsung.
+ *
+ * Mengapa client-side fetch?
+ * Subdomain dilindungi Cloudflare + Anubis. PHP server-side
+ * dianggap bot dan diblokir. Browser user memiliki cookie Anubis
+ * sehingga fetch() lebih bisa menembus proteksi tersebut.
  *
  * Data diterima dari index.php:
- *   - $cards   (array) : kartu sprint, sudah berisi status
- *   - $db_card (array) : kartu database admin, sudah berisi status
- *
- * Kelas CSS status yang tersedia: status-online | status-offline | status-checking
+ *   - $cards   (array) : kartu sprint
+ *   - $db_card (array) : kartu database admin
  *
  * @package Dashboard
  */
 
 /**
  * Mapping status string → kelas CSS badge.
- * 'online' → 'status-online', dll.
  */
 function statusClass(string $status): string
 {
     $map = [
-        'online' => 'status-online',
-        'offline' => 'status-offline',
+        'online'   => 'status-online',
+        'offline'  => 'status-offline',
         'checking' => 'status-checking',
     ];
     return $map[$status] ?? 'status-checking';
 }
 
 /**
- * Teks label yang ditampilkan di dalam badge status.
+ * Teks label untuk badge status.
  */
 function statusLabel(string $status): string
 {
     $map = [
-        'online' => 'online',
-        'offline' => 'offline',
+        'online'   => 'online',
+        'offline'  => 'offline',
         'checking' => 'checking...',
     ];
     return $map[$status] ?? 'checking...';
+}
+
+/**
+ * Render satu status badge.
+ * id digunakan oleh JS untuk update DOM setelah fetch selesai.
+ *
+ * @param string $id     ID unik elemen (misal: "status-sprint-0")
+ * @param string $status Status awal ('checking')
+ */
+function renderBadge(string $id, string $status): string
+{
+    $cls  = statusClass($status);
+    $lbl  = htmlspecialchars(statusLabel($status), ENT_QUOTES, 'UTF-8');
+    return '<div class="status-badge ' . $cls . '" id="' . $id . '">'
+         . '<div class="status-dot"></div>' . $lbl . '</div>';
 }
 ?>
 
 <!-- ===== HERO SECTION ===== -->
 <div class="hero-section">
-    <!-- Ikon dengan gradient Catppuccin -->
     <div class="hero-icon">
         <i class="bi bi-layers-fill"></i>
     </div>
@@ -59,14 +78,15 @@ function statusLabel(string $status): string
     <i class="bi bi-kanban-fill"></i> Sprint
 </div>
 
-<!-- Grid kartu sprint: rpl1, rpl2, rpl3 -->
 <div class="dashboard-grid">
     <?php foreach ($cards as $i => $card): ?>
-        <!-- Kartu Sprint <?= $i + 1 ?> -->
+        <?php $badgeId = 'status-sprint-' . $i; ?>
         <a href="https://<?= htmlspecialchars($card['url'], ENT_QUOTES, 'UTF-8') ?>"
-            class="dashboard-card fade-in-delay-<?= $i + 1 ?>" target="_blank" rel="noopener noreferrer">
+            class="dashboard-card fade-in-delay-<?= $i + 1 ?>"
+            target="_blank" rel="noopener noreferrer"
+            data-check-url="https://<?= htmlspecialchars($card['url'], ENT_QUOTES, 'UTF-8') ?>"
+            data-badge-id="<?= $badgeId ?>">
 
-            <!-- Baris atas: ikon gradient + label sprint -->
             <div class="card-top">
                 <div class="card-icon">
                     <i class="bi <?= htmlspecialchars($card['icon'], ENT_QUOTES, 'UTF-8') ?>"></i>
@@ -76,22 +96,17 @@ function statusLabel(string $status): string
                 </span>
             </div>
 
-            <!-- Judul dan deskripsi -->
             <div class="card-body-text">
                 <h3><?= htmlspecialchars($card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
                 <p><?= htmlspecialchars($card['desc'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
 
-            <!-- URL subdomain -->
             <div class="card-url">
                 <?= htmlspecialchars($card['url'], ENT_QUOTES, 'UTF-8') ?>
             </div>
 
-            <!-- Status badge — pill berglow seperti iamsochronically -->
-            <div class="status-badge <?= statusClass($card['status']) ?>">
-                <div class="status-dot"></div>
-                <?= htmlspecialchars(statusLabel($card['status']), ENT_QUOTES, 'UTF-8') ?>
-            </div>
+            <!-- Badge awal: checking — JS akan update setelah fetch selesai -->
+            <?= renderBadge($badgeId, 'checking') ?>
 
         </a>
     <?php endforeach; ?>
@@ -102,14 +117,13 @@ function statusLabel(string $status): string
     <i class="bi bi-tools"></i> Tools
 </div>
 
-<!-- Grid kartu tools -->
 <div class="dashboard-grid">
-
-    <!-- Kartu Database Admin -->
     <a href="https://<?= htmlspecialchars($db_card['url'], ENT_QUOTES, 'UTF-8') ?>"
-        class="dashboard-card fade-in-delay-4" target="_blank" rel="noopener noreferrer">
+        class="dashboard-card fade-in-delay-4"
+        target="_blank" rel="noopener noreferrer"
+        data-check-url="https://<?= htmlspecialchars($db_card['url'], ENT_QUOTES, 'UTF-8') ?>"
+        data-badge-id="status-db">
 
-        <!-- Baris atas: ikon + label -->
         <div class="card-top">
             <div class="card-icon">
                 <i class="bi bi-database-fill"></i>
@@ -119,23 +133,85 @@ function statusLabel(string $status): string
             </span>
         </div>
 
-        <!-- Judul dan deskripsi -->
         <div class="card-body-text">
             <h3><?= htmlspecialchars($db_card['title'], ENT_QUOTES, 'UTF-8') ?></h3>
             <p><?= htmlspecialchars($db_card['desc'], ENT_QUOTES, 'UTF-8') ?></p>
         </div>
 
-        <!-- URL subdomain -->
         <div class="card-url">
             <?= htmlspecialchars($db_card['url'], ENT_QUOTES, 'UTF-8') ?>
         </div>
 
-        <!-- Status badge -->
-        <div class="status-badge <?= statusClass($db_card['status']) ?>">
-            <div class="status-dot"></div>
-            <?= htmlspecialchars(statusLabel($db_card['status']), ENT_QUOTES, 'UTF-8') ?>
-        </div>
+        <?= renderBadge('status-db', 'checking') ?>
 
     </a>
-
 </div>
+
+<script>
+// =============================================================
+// Client-side Status Checker
+// =============================================================
+// Mengapa client-side, bukan PHP server-side?
+// Subdomain dilindungi Cloudflare + Anubis. PHP request dari
+// server dianggap bot dan diblokir → selalu mengembalikan 'offline'
+// (false negative). Browser user sudah punya Anubis cookie →
+// fetch() bisa menembus proteksi dengan lebih akurat.
+//
+// Teknik: fetch() dengan mode:'no-cors'
+//   - Server merespons (bahkan 403 Anubis) → opaque response →
+//     fetch TIDAK throw → kita anggap ONLINE (server jelas hidup)
+//   - Server benar-benar mati → network error → fetch THROW →
+//     kita anggap OFFLINE
+// =============================================================
+
+/**
+ * Perbarui tampilan badge status di DOM.
+ * @param {string} id     - ID elemen badge
+ * @param {string} status - 'online' | 'offline' | 'checking'
+ */
+function updateBadge(id, status) {
+    var el = document.getElementById(id);
+    if (!el) return;
+
+    // Tentukan kelas CSS dan teks label
+    var cls  = 'status-' + status;
+    var text = status === 'online'  ? 'online'
+             : status === 'offline' ? 'offline'
+             :                        'checking...';
+
+    // Terapkan kelas dan isi ulang konten badge
+    el.className = 'status-badge ' + cls;
+    el.innerHTML = '<div class="status-dot"></div>' + text;
+}
+
+/**
+ * Cek apakah satu URL bisa dicapai dari browser.
+ * Menggunakan no-cors sehingga CORS tidak memblokir request.
+ *
+ * @param {string} url      - URL lengkap yang dicek
+ * @param {string} badgeId  - ID elemen badge yang akan diperbarui
+ */
+async function checkUrl(url, badgeId) {
+    try {
+        // mode: 'no-cors' → bypass CORS restriction
+        // cache: 'no-store' → selalu fetch fresh, jangan cache
+        await fetch(url, { mode: 'no-cors', cache: 'no-store' });
+
+        // Jika sampai sini tanpa throw → server merespons → online
+        updateBadge(badgeId, 'online');
+    } catch (e) {
+        // Network error (DNS gagal, koneksi ditolak, server mati) → offline
+        updateBadge(badgeId, 'offline');
+    }
+}
+
+// Jalankan pengecekan untuk semua kartu yang memiliki data-check-url
+document.addEventListener('DOMContentLoaded', function () {
+    var cards = document.querySelectorAll('[data-check-url]');
+    cards.forEach(function (card) {
+        var url      = card.getAttribute('data-check-url');
+        var badgeId  = card.getAttribute('data-badge-id');
+        if (url && badgeId) checkUrl(url, badgeId);
+    });
+});
+</script>
