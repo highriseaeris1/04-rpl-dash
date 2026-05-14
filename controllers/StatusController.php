@@ -3,47 +3,46 @@
  * StatusController.php - Logika pengecekan status subdomain
  *
  * Menyediakan fungsi checkStatus() yang memeriksa apakah
- * sebuah URL bisa diakses (respons HTTP diterima) dalam 3 detik.
+ * sebuah subdomain bisa dijangkau di level TLS/TCP.
  *
- * Cara kerja:
- * 1. Kirim HEAD request ke URL target menggunakan stream_context.
- * 2. Jika respons diterima dalam 3 detik → 'online'.
- * 3. Jika gagal / timeout → 'offline'.
+ * Mengapa TLS socket, bukan HTTP request?
+ * Subdomain dilindungi Cloudflare + Anubis. Request HTTP apapun
+ * (baik dari PHP maupun browser JS fetch) diperlakukan sebagai
+ * bot dan diblokir - selalu mengembalikan 'offline' (false negative).
  *
- * Mengapa HEAD dan bukan GET?
- * HEAD tidak mendownload body response - lebih ringan dan cepat,
- * hanya untuk memverifikasi apakah server merespons.
+ * Solusi: fsockopen() dengan ssl:// melakukan TLS handshake saja,
+ * TANPA mengirim request HTTP. Cloudflare/Anubis beroperasi di
+ * layer HTTP (layer 7), sedangkan TLS handshake terjadi di layer 4-5.
+ * Jika TLS handshake berhasil, artinya server (atau Cloudflare proxy
+ * di depannya) aktif dan menerima koneksi - cukup bukti "online".
+ *
+ * Alur:
+ * 1. fsockopen('ssl://hostname', 443) - coba TLS handshake
+ * 2. Handshake berhasil dalam 2 detik - 'online'
+ * 3. Gagal (DNS/TCP/TLS error) - 'offline'
  *
  * @package Dashboard
  */
 
 /**
- * Cek apakah sebuah URL bisa diakses.
+ * Cek apakah sebuah hostname bisa dijangkau via TLS di port 443.
  *
- * @param  string $url URL subdomain yang akan diperiksa (sertakan https://)
+ * @param  string $host Hostname tanpa protokol (misal: rpl1.iamsochronically.online)
  * @return string 'online' | 'offline'
  */
-function checkStatus(string $url): string
+function checkStatus(string $host): string
 {
-    // Buat context HTTP: HEAD request, timeout 3 detik, tidak ikuti redirect
-    $context = stream_context_create([
-        'http' => [
-            'method'          => 'HEAD',
-            'timeout'         => 3,
-            'follow_location' => 0,
-            // User-agent netral agar tidak diperlakukan istimewa oleh server target
-            'header'          => "User-Agent: RPL-Dashboard/1.0\r\n",
-        ],
-        'ssl' => [
-            // Nonaktifkan verifikasi sertifikat untuk lingkungan pengembangan lokal
-            'verify_peer'      => false,
-            'verify_peer_name' => false,
-        ],
-    ]);
+    // fsockopen dengan ssl:// hanya melakukan TLS handshake.
+    // Tidak ada HTTP request yang dikirim - Anubis tidak bisa memblokir.
+    // Timeout 2 detik cukup untuk Cloudflare edge (biasanya <200ms).
+    $fp = @fsockopen('ssl://' . $host, 443, $errno, $errstr, 2);
 
-    // Suppress error - kegagalan koneksi adalah kondisi normal (server offline)
-    $result = @file_get_contents($url, false, $context);
+    if ($fp) {
+        // TLS handshake berhasil - server hidup
+        fclose($fp);
+        return 'online';
+    }
 
-    // Jika ada respons (apapun) → online; jika false → offline
-    return ($result !== false) ? 'online' : 'offline';
+    // Gagal: DNS tidak resolve, koneksi ditolak, atau TLS error
+    return 'offline';
 }

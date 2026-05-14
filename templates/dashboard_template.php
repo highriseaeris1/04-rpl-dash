@@ -6,33 +6,27 @@
  *   1. Sprint (rpl1, rpl2, rpl3)
  *   2. Tools  (rpl-db)
  *
- * Status badge awalnya menampilkan "checking..." (dari PHP).
- * Script JS di bagian bawah template melakukan fetch() client-side
- * ke setiap subdomain dan memperbarui DOM secara langsung.
- *
- * Mengapa client-side fetch?
- * Subdomain dilindungi Cloudflare + Anubis. PHP server-side
- * dianggap bot dan diblokir. Browser user memiliki cookie Anubis
- * sehingga fetch() lebih bisa menembus proteksi tersebut.
+ * Status badge diisi langsung dari PHP (server-side TLS check).
+ * Tidak menggunakan client-side JavaScript fetch - karena Cloudflare/Anubis
+ * memblokir fetch() di semua mode (no-cors, manual redirect, dll).
  *
  * Data diterima dari index.php:
- *   - $cards   (array) : kartu sprint
- *   - $db_card (array) : kartu database admin
+ *   - $cards   (array) : kartu sprint (status sudah terisi)
+ *   - $db_card (array) : kartu database admin (status sudah terisi)
  *
  * @package Dashboard
  */
 
 /**
- * Mapping status string → kelas CSS badge.
+ * Mapping status string ke kelas CSS badge.
  */
 function statusClass(string $status): string
 {
     $map = [
-        'online'   => 'status-online',
-        'offline'  => 'status-offline',
-        'checking' => 'status-checking',
+        'online'  => 'status-online',
+        'offline' => 'status-offline',
     ];
-    return $map[$status] ?? 'status-checking';
+    return $map[$status] ?? 'status-offline';
 }
 
 /**
@@ -41,25 +35,22 @@ function statusClass(string $status): string
 function statusLabel(string $status): string
 {
     $map = [
-        'online'   => 'online',
-        'offline'  => 'offline',
-        'checking' => 'checking...',
+        'online'  => 'online',
+        'offline' => 'offline',
     ];
-    return $map[$status] ?? 'checking...';
+    return $map[$status] ?? 'offline';
 }
 
 /**
  * Render satu status badge.
- * id digunakan oleh JS untuk update DOM setelah fetch selesai.
  *
- * @param string $id     ID unik elemen (misal: "status-sprint-0")
- * @param string $status Status awal ('checking')
+ * @param string $status Status dari checkStatus() ('online'|'offline')
  */
-function renderBadge(string $id, string $status): string
+function renderBadge(string $status): string
 {
-    $cls  = statusClass($status);
-    $lbl  = htmlspecialchars(statusLabel($status), ENT_QUOTES, 'UTF-8');
-    return '<div class="status-badge ' . $cls . '" id="' . $id . '">'
+    $cls = statusClass($status);
+    $lbl = htmlspecialchars(statusLabel($status), ENT_QUOTES, 'UTF-8');
+    return '<div class="status-badge ' . $cls . '">'
          . '<div class="status-dot"></div>' . $lbl . '</div>';
 }
 ?>
@@ -80,12 +71,9 @@ function renderBadge(string $id, string $status): string
 
 <div class="dashboard-grid">
     <?php foreach ($cards as $i => $card): ?>
-        <?php $badgeId = 'status-sprint-' . $i; ?>
         <a href="https://<?= htmlspecialchars($card['url'], ENT_QUOTES, 'UTF-8') ?>"
             class="dashboard-card fade-in-delay-<?= $i + 1 ?>"
-            target="_blank" rel="noopener noreferrer"
-            data-check-url="https://<?= htmlspecialchars($card['url'], ENT_QUOTES, 'UTF-8') ?>"
-            data-badge-id="<?= $badgeId ?>">
+            target="_blank" rel="noopener noreferrer">
 
             <div class="card-top">
                 <div class="card-icon">
@@ -105,8 +93,8 @@ function renderBadge(string $id, string $status): string
                 <?= htmlspecialchars($card['url'], ENT_QUOTES, 'UTF-8') ?>
             </div>
 
-            <!-- Badge awal: checking - JS akan update setelah fetch selesai -->
-            <?= renderBadge($badgeId, 'checking') ?>
+            <!-- Status dari PHP server-side TLS check -->
+            <?= renderBadge($card['status']) ?>
 
         </a>
     <?php endforeach; ?>
@@ -120,9 +108,7 @@ function renderBadge(string $id, string $status): string
 <div class="dashboard-grid">
     <a href="https://<?= htmlspecialchars($db_card['url'], ENT_QUOTES, 'UTF-8') ?>"
         class="dashboard-card fade-in-delay-4"
-        target="_blank" rel="noopener noreferrer"
-        data-check-url="https://<?= htmlspecialchars($db_card['url'], ENT_QUOTES, 'UTF-8') ?>"
-        data-badge-id="status-db">
+        target="_blank" rel="noopener noreferrer">
 
         <div class="card-top">
             <div class="card-icon">
@@ -142,101 +128,7 @@ function renderBadge(string $id, string $status): string
             <?= htmlspecialchars($db_card['url'], ENT_QUOTES, 'UTF-8') ?>
         </div>
 
-        <?= renderBadge('status-db', 'checking') ?>
+        <?= renderBadge($db_card['status']) ?>
 
     </a>
 </div>
-
-<script>
-// =============================================================
-// Client-side Status Checker
-// =============================================================
-// Mengapa client-side, bukan PHP server-side?
-// Subdomain dilindungi Cloudflare + Anubis. PHP request dari
-// server dianggap bot dan diblokir - selalu mengembalikan 'offline'
-// (false negative). Browser user sudah punya Anubis cookie -
-// fetch() bisa menembus proteksi dengan lebih akurat.
-//
-// Teknik: fetch() dengan mode:'no-cors' + redirect:'manual'
-//   - redirect:'manual' KRITIS karena Cloudflare/Anubis melakukan
-//     redirect ke origin berbeda (misal challenges.cloudflare.com).
-//     Tanpa 'manual', browser mengikuti redirect tsb, lalu gagal
-//     karena cross-origin di no-cors mode - fetch THROW - false negative.
-//     Dengan 'manual', redirect ditangkap sebagai opaque response -
-//     fetch RESOLVE - server terbukti hidup.
-//   - Server merespons (200, 302, 403, 503) - opaque response -
-//     fetch TIDAK throw - kita anggap ONLINE (server jelas hidup)
-//   - Server benar-benar mati - network error - fetch THROW -
-//     kita anggap OFFLINE
-// =============================================================
-
-/**
- * Perbarui tampilan badge status di DOM.
- * @param {string} id     - ID elemen badge
- * @param {string} status - 'online' | 'offline' | 'checking'
- */
-function updateBadge(id, status) {
-    var el = document.getElementById(id);
-    if (!el) return;
-
-    // Tentukan kelas CSS dan teks label
-    var cls  = 'status-' + status;
-    var text = status === 'online'  ? 'online'
-             : status === 'offline' ? 'offline'
-             :                        'checking...';
-
-    // Terapkan kelas dan isi ulang konten badge
-    el.className = 'status-badge ' + cls;
-    el.innerHTML = '<div class="status-dot"></div>' + text;
-}
-
-/**
- * Cek apakah satu URL bisa dicapai dari browser.
- * Menggunakan no-cors + redirect:manual agar Cloudflare/Anubis
- * redirect tidak menyebabkan false negative.
- *
- * @param {string} url      - URL lengkap yang dicek
- * @param {string} badgeId  - ID elemen badge yang akan diperbarui
- */
-async function checkUrl(url, badgeId) {
-    try {
-        // AbortController: batas waktu 6 detik agar tidak menggantung
-        var controller = new AbortController();
-        var timeoutId = setTimeout(function () {
-            controller.abort();
-        }, 6000);
-
-        // mode: 'no-cors'       - bypass CORS restriction
-        // redirect: 'manual'    - KRITIS: cegah browser mengikuti
-        //                         redirect Cloudflare/Anubis ke origin lain
-        //                         yang menyebabkan network error di no-cors
-        // cache: 'no-store'     - selalu fetch fresh, jangan cache
-        // signal: abort setelah 6 detik
-        await fetch(url, {
-            mode: 'no-cors',
-            redirect: 'manual',
-            cache: 'no-store',
-            signal: controller.signal
-        });
-
-        clearTimeout(timeoutId);
-
-        // Jika sampai sini tanpa throw - server merespons - online
-        updateBadge(badgeId, 'online');
-    } catch (e) {
-        // Network error (DNS gagal, koneksi ditolak, server mati) - offline
-        // AbortError (timeout 6 detik terlampaui) - juga offline
-        updateBadge(badgeId, 'offline');
-    }
-}
-
-// Jalankan pengecekan untuk semua kartu yang memiliki data-check-url
-document.addEventListener('DOMContentLoaded', function () {
-    var cards = document.querySelectorAll('[data-check-url]');
-    cards.forEach(function (card) {
-        var url     = card.getAttribute('data-check-url');
-        var badgeId = card.getAttribute('data-badge-id');
-        if (url && badgeId) checkUrl(url, badgeId);
-    });
-});
-</script>
