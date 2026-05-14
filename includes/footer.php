@@ -14,16 +14,17 @@
  */
 ?>
 
-    <!-- Footer di dalam glass card — pemisah tipis -->
-    <div class="card-footer-row">
-        <i class="bi bi-circle-fill" style="font-size:0.4rem; opacity:0.4;"></i>
-        <span>&copy; <?= date('Y') ?> iamsochronically.online</span>
-        <i class="bi bi-circle-fill" style="font-size:0.4rem; opacity:0.4;"></i>
-    </div>
+<!-- Footer di dalam glass card — pemisah tipis -->
+<div class="card-footer-row">
+    <i class="bi bi-circle-fill" style="font-size:0.4rem; opacity:0.4;"></i>
+    <span>&copy; <?= date('Y') ?> xea</span>
+    <i class="bi bi-circle-fill" style="font-size:0.4rem; opacity:0.4;"></i>
+</div>
 
 </div><!-- /.main-card -->
 </main><!-- /.main-content -->
 </div><!-- /.page-wrapper -->
 
 </body>
+
 </html>

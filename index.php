@@ -17,7 +17,7 @@
  */
 
 // Judul tab browser
-$page_title = 'RPL Dashboard — iamsochronically.online';
+$page_title = 'rpl project links';
 
 // 1. Load header: security headers + CSS inline + HTML <head> + site header
 require_once __DIR__ . '/includes/header.php';
@@ -39,37 +39,37 @@ require_once __DIR__ . '/controllers/StatusController.php';
 // ---------------------------------------------------------------
 $cards = [
     [
-        'url'    => 'rpl1.iamsochronically.online',
-        'label'  => 'Sprint 1',
-        'icon'   => 'bi-1-circle-fill',
-        'title'  => 'Sprint 1',
-        'desc'   => 'Autentikasi pengguna, manajemen data pegawai, dan pencatatan presensi harian.',
+        'url' => 'rpl1.iamsochronically.online',
+        'label' => 'sprint 1',
+        'icon' => 'bi-1-circle-fill',
+        'title' => 'V1',
+        'desc' => 'auth user, manajemen data pegawai, pencatatan presensi harian.',
         'status' => '',
     ],
     [
-        'url'    => 'rpl2.iamsochronically.online',
-        'label'  => 'Sprint 2',
-        'icon'   => 'bi-2-circle-fill',
-        'title'  => 'Sprint 2',
-        'desc'   => 'Logbook kegiatan harian dan pengajuan izin/cuti dengan validasi Kepala Desa.',
+        'url' => 'rpl2.iamsochronically.online',
+        'label' => 'sprint 2',
+        'icon' => 'bi-2-circle-fill',
+        'title' => 'V2',
+        'desc' => 'logbook kegiatan harian, pengajuan izin/cuti dengan validasi kepala desa',
         'status' => '',
     ],
     [
-        'url'    => 'rpl3.iamsochronically.online',
-        'label'  => 'Sprint 3',
-        'icon'   => 'bi-3-circle-fill',
-        'title'  => 'Sprint 3',
-        'desc'   => 'Laporan rekapitulasi bulanan dan fitur lanjutan sistem kehadiran.',
+        'url' => 'rpl3.iamsochronically.online',
+        'label' => 'sprint 3',
+        'icon' => 'bi-3-circle-fill',
+        'title' => 'V3',
+        'desc' => 'laporan rekapitulasi bulanan, fitur lanjutan sistem kehadiran.',
         'status' => '',
     ],
 ];
 
 // Data kartu database admin
 $db_card = [
-    'url'    => 'rpl-db.iamsochronically.online',
-    'label'  => 'Database',
-    'title'  => 'Database Admin',
-    'desc'   => 'Antarmuka administrasi database MySQL — catatan_kehadiran.',
+    'url' => 'rpl-db.iamsochronically.online',
+    'label' => 'DB Management',
+    'title' => 'database dashboard',
+    'desc' => 'ADMIN ONLY. DO NOT TOUCH',
     'status' => '',
 ];
 

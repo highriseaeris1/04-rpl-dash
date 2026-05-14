@@ -23,9 +23,9 @@
 function statusClass(string $status): string
 {
     $map = [
-        'online'  => 'status-online',
+        'online' => 'status-online',
         'offline' => 'status-offline',
-        'checking'=> 'status-checking',
+        'checking' => 'status-checking',
     ];
     return $map[$status] ?? 'status-checking';
 }
@@ -36,9 +36,9 @@ function statusClass(string $status): string
 function statusLabel(string $status): string
 {
     $map = [
-        'online'  => 'online',
+        'online' => 'online',
         'offline' => 'offline',
-        'checking'=> 'checking...',
+        'checking' => 'checking...',
     ];
     return $map[$status] ?? 'checking...';
 }
@@ -50,8 +50,8 @@ function statusLabel(string $status): string
     <div class="hero-icon">
         <i class="bi bi-layers-fill"></i>
     </div>
-    <h1>RPL Dashboard</h1>
-    <p class="subtitle">Sistem Pengelolaan Catatan Kehadiran Perangkat Desa</p>
+    <h1>rpl project links</h1>
+    <p class="subtitle"></p>
 </div>
 
 <!-- ===== BAGIAN SPRINT ===== -->
@@ -64,8 +64,7 @@ function statusLabel(string $status): string
     <?php foreach ($cards as $i => $card): ?>
         <!-- Kartu Sprint <?= $i + 1 ?> -->
         <a href="https://<?= htmlspecialchars($card['url'], ENT_QUOTES, 'UTF-8') ?>"
-           class="dashboard-card fade-in-delay-<?= $i + 1 ?>"
-           target="_blank" rel="noopener noreferrer">
+            class="dashboard-card fade-in-delay-<?= $i + 1 ?>" target="_blank" rel="noopener noreferrer">
 
             <!-- Baris atas: ikon gradient + label sprint -->
             <div class="card-top">
@@ -108,8 +107,7 @@ function statusLabel(string $status): string
 
     <!-- Kartu Database Admin -->
     <a href="https://<?= htmlspecialchars($db_card['url'], ENT_QUOTES, 'UTF-8') ?>"
-       class="dashboard-card fade-in-delay-4"
-       target="_blank" rel="noopener noreferrer">
+        class="dashboard-card fade-in-delay-4" target="_blank" rel="noopener noreferrer">
 
         <!-- Baris atas: ikon + label -->
         <div class="card-top">
