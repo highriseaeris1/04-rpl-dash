@@ -1,6 +1,6 @@
 /* =============================================================
    style.css — Dashboard iamsochronically.online
-   Berisi seluruh gaya kustom aplikasi.
+   Estetika: Catppuccin Mocha — dark, glass, gradient
 
    PENTING: File ini di-include secara inline oleh includes/header.php
    menggunakan readfile() agar tidak diblokir Anubis proxy.
@@ -9,72 +9,39 @@
 
 
 /* ---------------------------------------------------------------
-   1. CSS VARIABLES (DESIGN TOKENS)
-   Mendukung dark mode (default) dan light mode via data-theme
+   1. CSS VARIABLES — Catppuccin Mocha Palette
+   Referensi warna: https://github.com/catppuccin/catppuccin
 --------------------------------------------------------------- */
 
-/* Dark Mode — tema default aplikasi */
-:root,
-[data-theme="dark"] {
-    --bg-body:         #0f1726;
-    --bg-card:         #162032;
-    --bg-elevated:     #1c2940;
+:root {
+    /* Latar belakang */
+    --bg-color:       #0b0b12;
+    --surface-0:      rgba(24, 24, 37, 0.65);   /* glass card utama */
+    --surface-1:      rgba(0, 0, 0, 0.25);       /* inner block */
+    --glass-border:   rgba(255, 255, 255, 0.08);
 
-    --text-primary:    #dce1eb;
-    --text-secondary:  #8a95ad;
-    --text-muted:      #5e6a82;
+    /* Teks */
+    --text:       #cdd6f4;   /* Catppuccin: text */
+    --subtext:    #a6adc8;   /* Catppuccin: subtext1 */
+    --overlay:    #6c7086;   /* Catppuccin: overlay1 */
 
-    --border-color:    #233352;
-    --border-hover:    #2d4068;
+    /* Aksen */
+    --lavender:  #b4befe;   /* Catppuccin: lavender */
+    --blue:      #89b4fa;   /* Catppuccin: blue */
+    --mauve:     #cba6f7;   /* Catppuccin: mauve */
+    --green:     #a6e3a1;   /* Catppuccin: green */
+    --yellow:    #f9e2af;   /* Catppuccin: yellow */
+    --red:       #f38ba8;   /* Catppuccin: red */
 
-    --shadow-sm:  0 1px 4px rgba(0, 0, 0, 0.30);
-    --shadow-md:  0 4px 20px rgba(0, 0, 0, 0.35);
+    /* Gradient heading */
+    --gradient-start: #89b4fa;
+    --gradient-end:   #cba6f7;
 
-    --accent:        #5b8ec9;
-    --accent-light:  #8ab4e0;
-    --accent-dim:    #2e5a8a;
-    --accent-subtle: rgba(91, 142, 201, 0.10);
-
-    --success:  #5ea87a;
-    --warning:  #c9a84e;
-    --danger:   #c96060;
-
-    --mono-icon:    #8aadd4;
-    --mono-icon-bg: rgba(91, 142, 201, 0.10);
-
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --transition: all 0.2s ease;
-}
-
-/* Light Mode — diaktifkan melalui tombol toggle tema */
-[data-theme="light"] {
-    --bg-body:         #f0f2f6;
-    --bg-card:         #ffffff;
-    --bg-elevated:     #e8ecf2;
-
-    --text-primary:    #1a2744;
-    --text-secondary:  #4d5c78;
-    --text-muted:      #7d8aa0;
-
-    --border-color:    #cdd4e0;
-    --border-hover:    #b4bed2;
-
-    --shadow-sm:  0 1px 4px rgba(0, 0, 0, 0.06);
-    --shadow-md:  0 4px 16px rgba(0, 0, 0, 0.07);
-
-    --accent:        #1a4a8a;
-    --accent-light:  #2e5a8a;
-    --accent-dim:    #13376a;
-    --accent-subtle: rgba(26, 74, 138, 0.06);
-
-    --success:  #2e7d50;
-    --warning:  #8a6d1e;
-    --danger:   #a03030;
-
-    --mono-icon:    #2e5a8a;
-    --mono-icon-bg: rgba(26, 74, 138, 0.08);
+    /* Radius & transisi */
+    --radius-sm:  8px;
+    --radius-md:  16px;
+    --radius-lg:  24px;
+    --transition: all 0.3s ease;
 }
 
 
@@ -86,6 +53,8 @@
 *::before,
 *::after {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 html {
@@ -93,336 +62,357 @@ html {
 }
 
 body {
-    /* Font Inter dari Google Fonts, fallback ke system font */
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
-    background-color: var(--bg-body) !important;
-    color: var(--text-primary) !important;
+    /* Font Outfit dari Google Fonts — sama persis seperti iamsochronically.online */
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text);
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    -webkit-font-smoothing: antialiased;
-    line-height: 1.6;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    /* Background orb dekoratif — blur gradient di pojok layar */
+    background-image:
+        radial-gradient(ellipse 80% 50% at 10% 10%, rgba(137, 180, 250, 0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 90%, rgba(203, 166, 247, 0.07) 0%, transparent 60%);
+    overflow-x: hidden;
 }
 
 a {
-    color: var(--accent);
+    color: var(--lavender);
     text-decoration: none;
+    transition: var(--transition);
 }
 a:hover {
-    color: var(--accent-light);
+    color: var(--blue);
 }
 
 
 /* ---------------------------------------------------------------
-   3. LAYOUT
+   3. LAYOUT HALAMAN
+   Dashboard menggunakan layout flexbox kolom — card di tengah
 --------------------------------------------------------------- */
 
-/* Area konten utama mengisi ruang tersisa antara header dan footer */
+/* Wrapper seluruh halaman */
+.page-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    align-items: center;
+}
+
+/* Konten utama (antara header dan footer) */
 .main-content {
     flex: 1;
-    padding: 2.5rem 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 3rem;
 }
 
 
 /* ---------------------------------------------------------------
-   4. HEADER SITUS
-   Glassmorphism — tampil di atas konten tanpa navbar penuh
+   4. MAIN GLASS CARD (Kontainer pusat — gaya iamsochronically)
+   Semua konten dashboard dibungkus dalam satu card besar ini.
 --------------------------------------------------------------- */
 
-.site-header {
-    background: rgba(15, 23, 38, 0.92);
+.main-card {
+    background: var(--surface-0);
     backdrop-filter: blur(16px) saturate(160%);
     -webkit-backdrop-filter: blur(16px) saturate(160%);
-    border-bottom: 1px solid var(--border-color);
-    padding: 0.75rem 0;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    width: 90%;
+    max-width: 860px;
+    padding: 2.5rem;
+    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Sesuaikan warna header saat light mode aktif */
-[data-theme="light"] .site-header {
-    background: rgba(255, 255, 255, 0.94);
+
+/* ---------------------------------------------------------------
+   5. HEADER SITUS (di dalam glass card — brand + toggle tema)
+--------------------------------------------------------------- */
+
+.card-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--glass-border);
 }
 
-.site-header .brand {
-    color: var(--accent) !important;
+/* Nama brand/domain */
+.brand {
+    font-size: 1rem;
     font-weight: 700;
-    font-size: 1.05rem;
+    color: var(--lavender);
     display: flex;
     align-items: center;
     gap: 0.5rem;
     text-decoration: none;
+    transition: var(--transition);
 }
-.site-header .brand:hover {
-    color: var(--accent-light) !important;
+.brand:hover {
+    color: var(--blue);
+}
+.brand .brand-dim {
+    color: var(--overlay);
+    font-weight: 400;
 }
 
-
-/* ---------------------------------------------------------------
-   5. TOMBOL TOGGLE TEMA (bulat, di header)
---------------------------------------------------------------- */
-
+/* Tombol toggle tema bulat */
 .btn-theme-toggle {
-    background: var(--bg-elevated) !important;
-    border: 1px solid var(--border-color) !important;
-    color: var(--accent) !important;
-    border-radius: 50% !important;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--glass-border);
+    color: var(--subtext);
+    border-radius: 50%;
     width: 34px;
     height: 34px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 !important;
+    cursor: pointer;
     font-size: 0.95rem;
     transition: var(--transition);
-    cursor: pointer;
 }
 .btn-theme-toggle:hover {
-    background: var(--border-hover) !important;
+    color: var(--lavender);
+    border-color: rgba(180, 190, 254, 0.3);
     transform: rotate(15deg);
 }
 
 
 /* ---------------------------------------------------------------
-   6. HERO SECTION (Banner judul dashboard)
+   6. HERO SECTION (Banner judul — gradient text)
 --------------------------------------------------------------- */
 
 .hero-section {
     text-align: center;
-    padding: 3rem 1rem 2rem;
-    animation: fadeInUp 0.4s ease-out;
+    margin-bottom: 2rem;
 }
 
-/* Ikon besar di tengah hero */
+/* Ikon besar di atas judul */
 .hero-icon {
-    width: 64px;
-    height: 64px;
-    background: var(--accent);
-    border-radius: var(--radius-lg);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.75rem;
-    color: #fff;
-    margin-bottom: 1.25rem;
-    box-shadow: var(--shadow-md);
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    /* Gradient warna ikon mengikuti palet */
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
+/* Judul dashboard dengan gradient text */
 .hero-section h1 {
-    font-size: 1.6rem;
+    font-size: 2rem;
     font-weight: 700;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
     margin-bottom: 0.4rem;
 }
 
-.hero-section p {
-    color: var(--text-secondary);
-    font-size: 0.95rem;
+/* Subtitle di bawah judul */
+.hero-section .subtitle {
+    font-size: 0.9rem;
+    color: var(--subtext);
     margin: 0;
 }
 
 
 /* ---------------------------------------------------------------
-   7. DASHBOARD CARDS (Kartu sprint & tools)
-   Klik pada kartu → buka link subdomain di tab baru
+   7. SECTION DIVIDER (Pemisah "Sprint" vs "Tools")
 --------------------------------------------------------------- */
 
-/* Grid responsif: 3 kolom di desktop, 1 kolom di mobile */
+.section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--overlay);
+    margin: 1.75rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+/* Garis horizontal di samping label */
+.section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--glass-border);
+}
+
+
+/* ---------------------------------------------------------------
+   8. DASHBOARD CARDS (Kartu sprint & tools)
+   Menggunakan inner glass surface (surface-1) seperti .network-info
+--------------------------------------------------------------- */
+
+/* Grid responsif */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.25rem;
-    margin-top: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: 0.25rem;
 }
 
-/* Kartu utama — bertindak sebagai <a> sehingga seluruh area klik */
+/* Kartu individual */
 .dashboard-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 1.75rem;
-    transition: var(--transition);
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
+    background: var(--surface-1);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    box-shadow: var(--shadow-sm);
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: var(--transition);
+    cursor: pointer;
 }
 .dashboard-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
-    color: inherit;
+    border-color: rgba(180, 190, 254, 0.25);
+    background: rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+    color: var(--text);
 }
 
-/* Baris atas: ikon di kiri, label sprint di kanan */
+/* Baris atas: ikon + badge label */
 .card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
-/* Kotak ikon di kartu */
+/* Ikon di kartu (gradient) */
 .card-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: var(--radius-md);
-    background: var(--mono-icon-bg);
-    color: var(--mono-icon);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.3rem;
-    flex-shrink: 0;
+    font-size: 1.4rem;
+    background: linear-gradient(135deg, var(--blue), var(--mauve));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
 }
 
-/* Badge kecil di pojok kanan atas kartu ("Sprint 1", "Database", dll) */
+/* Badge label ("Sprint 1", "Database", dll) */
 .card-label {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-color);
-    padding: 0.2em 0.6em;
-    border-radius: 4px;
+    letter-spacing: 1.5px;
+    color: var(--overlay);
 }
 
-/* Judul besar dan deskripsi kartu */
+/* Judul dan deskripsi kartu */
 .card-body-text h3 {
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 700;
-    margin: 0 0 0.25rem;
+    color: var(--text);
+    margin-bottom: 0.2rem;
 }
 .card-body-text p {
-    font-size: 0.82rem;
-    color: var(--text-secondary);
-    margin: 0;
+    font-size: 0.8rem;
+    color: var(--subtext);
     line-height: 1.5;
+    margin: 0;
 }
 
-/* Kotak URL subdomain (monospace, berwarna aksen) */
+/* URL subdomain — monospace subtle */
 .card-url {
-    font-size: 0.78rem;
-    color: var(--accent);
+    font-size: 0.75rem;
+    color: var(--lavender);
     font-family: 'Courier New', Courier, monospace;
     word-break: break-all;
-    padding: 0.35rem 0.6rem;
-    background: var(--accent-subtle);
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-color);
+    opacity: 0.7;
 }
 
 
 /* ---------------------------------------------------------------
-   8. STATUS INDIKATOR (Online / Offline / Checking)
-   Ditampilkan di bawah URL subdomain setiap kartu
+   9. STATUS BADGE (Pill — sama persis dengan iamsochronically)
+   Online = hijau, Offline = merah, Checking = kuning
 --------------------------------------------------------------- */
 
-/* Baris status — titik + teks */
-.card-status {
-    display: flex;
+/* Pill status di bawah URL kartu */
+.status-badge {
+    display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.8rem;
-    font-weight: 500;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 30px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    width: fit-content;
+    transition: var(--transition);
 }
 
-/* Titik bulat indikator */
+/* Online — hijau dengan glow */
+.status-badge.status-online {
+    background: rgba(166, 227, 161, 0.10);
+    color: var(--green);
+    border-color: rgba(166, 227, 161, 0.20);
+}
+
+/* Offline — merah */
+.status-badge.status-offline {
+    background: rgba(243, 139, 168, 0.10);
+    color: var(--red);
+    border-color: rgba(243, 139, 168, 0.20);
+}
+
+/* Checking — kuning */
+.status-badge.status-checking {
+    background: rgba(249, 226, 175, 0.10);
+    color: var(--yellow);
+    border-color: rgba(249, 226, 175, 0.20);
+}
+
+/* Titik indikator berdenyut */
 .status-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
-    background: var(--text-muted); /* default sebelum status diketahui */
-    transition: background 0.3s ease;
 }
 
-/* Online — titik hijau berdenyut */
-.status-dot.online {
-    background: var(--success);
-    animation: pulse-green 2s infinite;
+.status-badge.status-online .status-dot {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse-online 2s infinite;
 }
 
-/* Offline — titik merah statis */
-.status-dot.offline {
-    background: var(--danger);
+.status-badge.status-offline .status-dot {
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+    /* Tidak berdenyut — server mati */
 }
 
-/* Checking — kedip kuning */
-.status-dot.checking {
-    background: var(--warning);
-    animation: pulse-yellow 1s infinite;
-}
-
-/* Warna teks menyesuaikan status */
-.status-text           { color: var(--text-muted); transition: color 0.3s ease; }
-.status-text.online    { color: var(--success); }
-.status-text.offline   { color: var(--danger); }
-.status-text.checking  { color: var(--warning); }
-
-
-/* ---------------------------------------------------------------
-   9. SECTION DIVIDER (Pemisah "Sprint" vs "Tools")
---------------------------------------------------------------- */
-
-/* Label bagian dengan garis otomatis di sebelah kanannya */
-.section-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    margin: 2rem 0 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-}
-.section-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border-color);
+.status-badge.status-checking .status-dot {
+    background: var(--yellow);
+    box-shadow: 0 0 8px var(--yellow);
+    animation: pulse-checking 1s infinite;
 }
 
 
 /* ---------------------------------------------------------------
-   10. FOOTER
+   10. FOOTER (di dalam main-card — tipis, separator atas)
 --------------------------------------------------------------- */
 
-.site-footer {
-    background: var(--bg-card);
-    border-top: 1px solid var(--border-color);
-    padding: 1.25rem 0;
-    margin-top: auto;
-    transition: background 0.3s ease;
-}
-.footer-content {
+.card-footer-row {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--glass-border);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-}
-.footer-brand {
-    display: flex;
-    align-items: center;
+    justify-content: center;
     gap: 0.4rem;
-    color: var(--accent);
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-.footer-info { text-align: right; }
-.footer-info p {
-    margin: 0;
     font-size: 0.8rem;
-    color: var(--text-secondary);
+    color: var(--overlay);
 }
-.footer-sub {
-    font-size: 0.72rem !important;
-    color: var(--text-muted) !important;
-    margin-top: 0.15rem !important;
+.card-footer-row span {
+    color: var(--subtext);
+    font-weight: 500;
 }
 
 
@@ -430,28 +420,30 @@ a:hover {
    11. ANIMASI
 --------------------------------------------------------------- */
 
+/* Masuk halaman — fade + slide up */
 @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(12px); }
+    from { opacity: 0; transform: translateY(20px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 
 /* Denyut hijau — status online */
-@keyframes pulse-green {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(94, 168, 122, 0.6); }
-    50%       { box-shadow: 0 0 0 5px rgba(94, 168, 122, 0); }
+@keyframes pulse-online {
+    0%   { box-shadow: 0 0 0 0 rgba(166, 227, 161, 0.4); }
+    70%  { box-shadow: 0 0 0 8px rgba(166, 227, 161, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(166, 227, 161, 0); }
 }
 
 /* Kedip kuning — sedang memeriksa */
-@keyframes pulse-yellow {
+@keyframes pulse-checking {
     0%, 100% { opacity: 1; }
-    50%       { opacity: 0.4; }
+    50%       { opacity: 0.35; }
 }
 
-/* Helper kelas animasi bertahap (jeda 80ms per kartu) */
-.fade-in-delay-1 { animation: fadeInUp 0.35s ease-out 0.08s both; }
-.fade-in-delay-2 { animation: fadeInUp 0.35s ease-out 0.16s both; }
-.fade-in-delay-3 { animation: fadeInUp 0.35s ease-out 0.24s both; }
-.fade-in-delay-4 { animation: fadeInUp 0.35s ease-out 0.32s both; }
+/* Kelas delay masuk kartu */
+.fade-in-delay-1 { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+.fade-in-delay-2 { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.10s both; }
+.fade-in-delay-3 { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+.fade-in-delay-4 { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.20s both; }
 
 
 /* ---------------------------------------------------------------
@@ -459,13 +451,17 @@ a:hover {
 --------------------------------------------------------------- */
 
 @media (max-width: 768px) {
-    .main-content    { padding: 1.5rem 0; }
-    .hero-section    { padding: 2rem 1rem 1rem; }
-    .hero-section h1 { font-size: 1.3rem; }
-    .dashboard-grid  { grid-template-columns: 1fr; gap: 1rem; }
-    .dashboard-card  { padding: 1.25rem; }
-    .footer-content  { flex-direction: column; text-align: center; }
-    .footer-info     { text-align: center; }
+    .main-card {
+        width: 95%;
+        padding: 1.5rem;
+    }
+    .hero-section h1 {
+        font-size: 1.5rem;
+    }
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
 }
 
 
@@ -473,10 +469,10 @@ a:hover {
    13. SCROLLBAR KUSTOM (WebKit only)
 --------------------------------------------------------------- */
 
-::-webkit-scrollbar        { width: 7px; }
-::-webkit-scrollbar-track  { background: var(--bg-elevated); }
-::-webkit-scrollbar-thumb  { background: var(--border-color); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(180, 190, 254, 0.2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(180, 190, 254, 0.4); }
 
 
 /* ---------------------------------------------------------------
@@ -484,6 +480,6 @@ a:hover {
 --------------------------------------------------------------- */
 
 ::selection {
-    background: var(--accent-subtle);
-    color: var(--text-primary);
+    background: rgba(180, 190, 254, 0.2);
+    color: var(--lavender);
 }

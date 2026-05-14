@@ -2,40 +2,28 @@
 /**
  * footer.php — Komponen footer bersama semua halaman
  *
- * Menutup tag <main> yang dibuka oleh header.php,
- * lalu menampilkan footer situs dan memuat Bootstrap JS.
+ * Menutup struktur yang dibuka header.php:
+ *   </div>  ← .main-card
+ *   </main> ← .main-content
+ *   </div>  ← .page-wrapper
+ * lalu menutup </body> dan </html>.
+ *
+ * Tidak ada Bootstrap JS — tidak diperlukan (pure CSS/vanilla JS).
  *
  * @package Dashboard
  */
 ?>
 
-</main><!-- /.main-content -->
-
-<!-- ===== FOOTER ===== -->
-<footer class="site-footer" id="site-footer">
-    <div class="container">
-        <div class="footer-content">
-
-            <!-- Nama brand di kiri -->
-            <div class="footer-brand">
-                <i class="bi bi-grid-3x3-gap-fill"></i>
-                <span>Dashboard RPL</span>
-            </div>
-
-            <!-- Info hak cipta di kanan -->
-            <div class="footer-info">
-                <p>&copy; <?= date('Y') ?> iamsochronically.online</p>
-                <p class="footer-sub">Rekayasa Perangkat Lunak &mdash; Sistem Kehadiran Desa</p>
-            </div>
-
-        </div>
+    <!-- Footer di dalam glass card — pemisah tipis -->
+    <div class="card-footer-row">
+        <i class="bi bi-circle-fill" style="font-size:0.4rem; opacity:0.4;"></i>
+        <span>&copy; <?= date('Y') ?> iamsochronically.online</span>
+        <i class="bi bi-circle-fill" style="font-size:0.4rem; opacity:0.4;"></i>
     </div>
-</footer>
 
-<!--
-    Bootstrap JS — dimuat di akhir body agar tidak memblokir render.
-    Tidak ada library pihak ketiga lain yang dapat memicu blokir Anubis.
--->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- /.main-card -->
+</main><!-- /.main-content -->
+</div><!-- /.page-wrapper -->
+
 </body>
 </html>

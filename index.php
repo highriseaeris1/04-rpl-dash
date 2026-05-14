@@ -3,12 +3,12 @@
  * index.php — Halaman utama Dashboard Proyek RPL
  *
  * Alur kerja halaman ini:
- * 1. Load includes/header.php → kirim security headers, render <head> + header situs
+ * 1. Load includes/header.php → kirim security headers, render <head> + buka glass card
  * 2. Load controllers/StatusController.php → sediakan fungsi checkStatus()
  * 3. Definisikan data kartu (sprint + database admin)
  * 4. Jalankan checkStatus() untuk setiap subdomain
  * 5. Render templates/dashboard_template.php dengan data yang sudah lengkap
- * 6. Load includes/footer.php → tutup </main>, tampilkan footer, load Bootstrap JS
+ * 6. Load includes/footer.php → tutup glass card + layout, tampilkan copyright
  *
  * Tidak ada session/login — ini halaman publik.
  * Proteksi bot ditangani di .htaccess (403 + X-Robots-Tag).
@@ -92,5 +92,5 @@ $db_card['status'] = checkStatus('https://' . $db_card['url']);
 // ---------------------------------------------------------------
 require_once __DIR__ . '/templates/dashboard_template.php';
 
-// 6. Tutup halaman: </main> + <footer> + Bootstrap JS + </body> + </html>
+// 6. Tutup halaman: tutup glass card + </main> + </body> + </html>
 require_once __DIR__ . '/includes/footer.php';
