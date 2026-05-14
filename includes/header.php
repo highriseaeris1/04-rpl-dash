@@ -1,6 +1,6 @@
 <?php
 /**
- * header.php — Komponen header bersama semua halaman
+ * header.php - Komponen header bersama semua halaman
  *
  * Bertanggung jawab untuk:
  * - Mengirim HTTP security headers (anti-crawler, anti-sniff)
@@ -9,7 +9,7 @@
  * - Membuka struktur .page-wrapper > .main-content > .main-card
  * - Merender baris header di dalam glass card (brand + toggle tema)
  *
- * Tidak menggunakan Bootstrap — murni vanilla CSS seperti iamsochronically.online
+ * Tidak menggunakan Bootstrap - murni vanilla CSS seperti iamsochronically.online
  *
  * @package Dashboard
  */
@@ -35,23 +35,23 @@ $page_title = $page_title ?? 'this is a page title';
     <meta name="robots" content="noindex, nofollow">
     <title><?= htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8') ?></title>
 
-    <!-- Bootstrap Icons — satu-satunya CDN yang dimuat (ikon saja, bukan framework) -->
+    <!-- Bootstrap Icons - satu-satunya CDN yang dimuat (ikon saja, bukan framework) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-    <!-- Google Fonts: Outfit — sama persis seperti iamsochronically.online -->
+    <!-- Google Fonts: Outfit - sama persis seperti iamsochronically.online -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!--
-        CSS INLINE via readfile() — kritis untuk ketahanan Anubis.
+        CSS INLINE via readfile() - kritis untuk ketahanan Anubis.
         Anubis dapat memblokir request CSS eksternal yang tidak dikenal.
         readfile() menyisipkan style.css langsung ke dalam HTML.
     -->
     <!--
-        Manajemen tema — tiga lapisan prioritas:
+        Manajemen tema - tiga lapisan prioritas:
         1. Preferensi manual user (tersimpan di localStorage)
-        2. Preferensi sistem OS (prefers-color-scheme) — real-time
+        2. Preferensi sistem OS (prefers-color-scheme) - real-time
         3. Fallback: dark mode
 
         Script dijalankan SEBELUM paint (FOUC prevention).
@@ -137,4 +137,4 @@ $page_title = $page_title ?? 'this is a page title';
                     </button>
 
                 </div>
-                <!-- /card-header-row — konten dilanjutkan di template, ditutup di footer.php -->
+                <!-- /card-header-row - konten dilanjutkan di template, ditutup di footer.php -->

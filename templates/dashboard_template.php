@@ -1,6 +1,6 @@
 <?php
 /**
- * dashboard_template.php — Template HTML utama dashboard
+ * dashboard_template.php - Template HTML utama dashboard
  *
  * Menampilkan dua kelompok kartu di dalam .main-card:
  *   1. Sprint (rpl1, rpl2, rpl3)
@@ -105,7 +105,7 @@ function renderBadge(string $id, string $status): string
                 <?= htmlspecialchars($card['url'], ENT_QUOTES, 'UTF-8') ?>
             </div>
 
-            <!-- Badge awal: checking — JS akan update setelah fetch selesai -->
+            <!-- Badge awal: checking - JS akan update setelah fetch selesai -->
             <?= renderBadge($badgeId, 'checking') ?>
 
         </a>
@@ -153,14 +153,20 @@ function renderBadge(string $id, string $status): string
 // =============================================================
 // Mengapa client-side, bukan PHP server-side?
 // Subdomain dilindungi Cloudflare + Anubis. PHP request dari
-// server dianggap bot dan diblokir → selalu mengembalikan 'offline'
-// (false negative). Browser user sudah punya Anubis cookie →
+// server dianggap bot dan diblokir - selalu mengembalikan 'offline'
+// (false negative). Browser user sudah punya Anubis cookie -
 // fetch() bisa menembus proteksi dengan lebih akurat.
 //
-// Teknik: fetch() dengan mode:'no-cors'
-//   - Server merespons (bahkan 403 Anubis) → opaque response →
-//     fetch TIDAK throw → kita anggap ONLINE (server jelas hidup)
-//   - Server benar-benar mati → network error → fetch THROW →
+// Teknik: fetch() dengan mode:'no-cors' + redirect:'manual'
+//   - redirect:'manual' KRITIS karena Cloudflare/Anubis melakukan
+//     redirect ke origin berbeda (misal challenges.cloudflare.com).
+//     Tanpa 'manual', browser mengikuti redirect tsb, lalu gagal
+//     karena cross-origin di no-cors mode - fetch THROW - false negative.
+//     Dengan 'manual', redirect ditangkap sebagai opaque response -
+//     fetch RESOLVE - server terbukti hidup.
+//   - Server merespons (200, 302, 403, 503) - opaque response -
+//     fetch TIDAK throw - kita anggap ONLINE (server jelas hidup)
+//   - Server benar-benar mati - network error - fetch THROW -
 //     kita anggap OFFLINE
 // =============================================================
 
@@ -186,21 +192,40 @@ function updateBadge(id, status) {
 
 /**
  * Cek apakah satu URL bisa dicapai dari browser.
- * Menggunakan no-cors sehingga CORS tidak memblokir request.
+ * Menggunakan no-cors + redirect:manual agar Cloudflare/Anubis
+ * redirect tidak menyebabkan false negative.
  *
  * @param {string} url      - URL lengkap yang dicek
  * @param {string} badgeId  - ID elemen badge yang akan diperbarui
  */
 async function checkUrl(url, badgeId) {
     try {
-        // mode: 'no-cors' → bypass CORS restriction
-        // cache: 'no-store' → selalu fetch fresh, jangan cache
-        await fetch(url, { mode: 'no-cors', cache: 'no-store' });
+        // AbortController: batas waktu 6 detik agar tidak menggantung
+        var controller = new AbortController();
+        var timeoutId = setTimeout(function () {
+            controller.abort();
+        }, 6000);
 
-        // Jika sampai sini tanpa throw → server merespons → online
+        // mode: 'no-cors'       - bypass CORS restriction
+        // redirect: 'manual'    - KRITIS: cegah browser mengikuti
+        //                         redirect Cloudflare/Anubis ke origin lain
+        //                         yang menyebabkan network error di no-cors
+        // cache: 'no-store'     - selalu fetch fresh, jangan cache
+        // signal: abort setelah 6 detik
+        await fetch(url, {
+            mode: 'no-cors',
+            redirect: 'manual',
+            cache: 'no-store',
+            signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        // Jika sampai sini tanpa throw - server merespons - online
         updateBadge(badgeId, 'online');
     } catch (e) {
-        // Network error (DNS gagal, koneksi ditolak, server mati) → offline
+        // Network error (DNS gagal, koneksi ditolak, server mati) - offline
+        // AbortError (timeout 6 detik terlampaui) - juga offline
         updateBadge(badgeId, 'offline');
     }
 }
@@ -209,8 +234,8 @@ async function checkUrl(url, badgeId) {
 document.addEventListener('DOMContentLoaded', function () {
     var cards = document.querySelectorAll('[data-check-url]');
     cards.forEach(function (card) {
-        var url      = card.getAttribute('data-check-url');
-        var badgeId  = card.getAttribute('data-badge-id');
+        var url     = card.getAttribute('data-check-url');
+        var badgeId = card.getAttribute('data-badge-id');
         if (url && badgeId) checkUrl(url, badgeId);
     });
 });

@@ -1,6 +1,6 @@
 <?php
 /**
- * StatusController.php — Logika pengecekan status subdomain
+ * StatusController.php - Logika pengecekan status subdomain
  *
  * Menyediakan fungsi checkStatus() yang memeriksa apakah
  * sebuah URL bisa diakses (respons HTTP diterima) dalam 3 detik.
@@ -11,7 +11,7 @@
  * 3. Jika gagal / timeout → 'offline'.
  *
  * Mengapa HEAD dan bukan GET?
- * HEAD tidak mendownload body response — lebih ringan dan cepat,
+ * HEAD tidak mendownload body response - lebih ringan dan cepat,
  * hanya untuk memverifikasi apakah server merespons.
  *
  * @package Dashboard
@@ -41,7 +41,7 @@ function checkStatus(string $url): string
         ],
     ]);
 
-    // Suppress error — kegagalan koneksi adalah kondisi normal (server offline)
+    // Suppress error - kegagalan koneksi adalah kondisi normal (server offline)
     $result = @file_get_contents($url, false, $context);
 
     // Jika ada respons (apapun) → online; jika false → offline

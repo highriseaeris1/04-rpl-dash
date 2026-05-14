@@ -1,6 +1,6 @@
 /* =============================================================
-   style.css — Dashboard iamsochronically.online
-   Estetika: Catppuccin Mocha — dark, glass, gradient
+   style.css - Dashboard iamsochronically.online
+   Estetika: Catppuccin Mocha - dark, glass, gradient
 
    PENTING: File ini di-include secara inline oleh includes/header.php
    menggunakan readfile() agar tidak diblokir Anubis proxy.
@@ -15,7 +15,7 @@
    Referensi: https://github.com/catppuccin/catppuccin
 --------------------------------------------------------------- */
 
-/* Dark Mode — Catppuccin Mocha */
+/* Dark Mode - Catppuccin Mocha */
 :root,
 [data-theme="dark"] {
     --bg-color:       #0b0b12;
@@ -47,7 +47,7 @@
     --transition: all 0.3s ease;
 }
 
-/* Light Mode — Catppuccin Latte */
+/* Light Mode - Catppuccin Latte */
 [data-theme="light"] {
     --bg-color:       #eff1f5;
     --surface-0:      rgba(230, 233, 239, 0.85);
@@ -91,12 +91,12 @@ html {
 }
 
 body {
-    /* Font Outfit dari Google Fonts — sama persis seperti iamsochronically.online */
+    /* Font Outfit dari Google Fonts - sama persis seperti iamsochronically.online */
     font-family: 'Outfit', sans-serif;
     background-color: var(--bg-color);
     color: var(--text);
     min-height: 100vh;
-    /* Orb dekoratif — warna mengikuti tema via variabel */
+    /* Orb dekoratif - warna mengikuti tema via variabel */
     background-image:
         radial-gradient(ellipse 80% 50% at 10% 10%, var(--orb-1) 0%, transparent 60%),
         radial-gradient(ellipse 60% 40% at 90% 90%, var(--orb-2) 0%, transparent 60%);
@@ -115,7 +115,7 @@ a:hover {
 
 /* ---------------------------------------------------------------
    3. LAYOUT HALAMAN
-   Dashboard menggunakan layout flexbox kolom — card di tengah
+   Dashboard menggunakan layout flexbox kolom - card di tengah
 --------------------------------------------------------------- */
 
 /* Wrapper seluruh halaman */
@@ -138,7 +138,7 @@ a:hover {
 
 
 /* ---------------------------------------------------------------
-   4. MAIN GLASS CARD (Kontainer pusat — gaya iamsochronically)
+   4. MAIN GLASS CARD (Kontainer pusat - gaya iamsochronically)
    Semua konten dashboard dibungkus dalam satu card besar ini.
 --------------------------------------------------------------- */
 
@@ -157,7 +157,7 @@ a:hover {
 
 
 /* ---------------------------------------------------------------
-   5. HEADER SITUS (di dalam glass card — brand + toggle tema)
+   5. HEADER SITUS (di dalam glass card - brand + toggle tema)
 --------------------------------------------------------------- */
 
 .card-header-row {
@@ -211,7 +211,7 @@ a:hover {
 
 
 /* ---------------------------------------------------------------
-   6. HERO SECTION (Banner judul — gradient text)
+   6. HERO SECTION (Banner judul - gradient text)
 --------------------------------------------------------------- */
 
 .hero-section {
@@ -347,7 +347,7 @@ a:hover {
     margin: 0;
 }
 
-/* URL subdomain — monospace subtle */
+/* URL subdomain - monospace subtle */
 .card-url {
     font-size: 0.75rem;
     color: var(--lavender);
@@ -358,7 +358,7 @@ a:hover {
 
 
 /* ---------------------------------------------------------------
-   9. STATUS BADGE (Pill — sama persis dengan iamsochronically)
+   9. STATUS BADGE (Pill - sama persis dengan iamsochronically)
    Online = hijau, Offline = merah, Checking = kuning
 --------------------------------------------------------------- */
 
@@ -376,21 +376,21 @@ a:hover {
     transition: var(--transition);
 }
 
-/* Online — hijau dengan glow */
+/* Online - hijau dengan glow */
 .status-badge.status-online {
     background: rgba(166, 227, 161, 0.10);
     color: var(--green);
     border-color: rgba(166, 227, 161, 0.20);
 }
 
-/* Offline — merah */
+/* Offline - merah */
 .status-badge.status-offline {
     background: rgba(243, 139, 168, 0.10);
     color: var(--red);
     border-color: rgba(243, 139, 168, 0.20);
 }
 
-/* Checking — kuning */
+/* Checking - kuning */
 .status-badge.status-checking {
     background: rgba(249, 226, 175, 0.10);
     color: var(--yellow);
@@ -414,7 +414,7 @@ a:hover {
 .status-badge.status-offline .status-dot {
     background: var(--red);
     box-shadow: 0 0 8px var(--red);
-    /* Tidak berdenyut — server mati */
+    /* Tidak berdenyut - server mati */
 }
 
 .status-badge.status-checking .status-dot {
@@ -425,7 +425,7 @@ a:hover {
 
 
 /* ---------------------------------------------------------------
-   10. FOOTER (di dalam main-card — tipis, separator atas)
+   10. FOOTER (di dalam main-card - tipis, separator atas)
 --------------------------------------------------------------- */
 
 .card-footer-row {
@@ -449,20 +449,20 @@ a:hover {
    11. ANIMASI
 --------------------------------------------------------------- */
 
-/* Masuk halaman — fade + slide up */
+/* Masuk halaman - fade + slide up */
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(20px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Denyut hijau — status online */
+/* Denyut hijau - status online */
 @keyframes pulse-online {
     0%   { box-shadow: 0 0 0 0 rgba(166, 227, 161, 0.4); }
     70%  { box-shadow: 0 0 0 8px rgba(166, 227, 161, 0); }
     100% { box-shadow: 0 0 0 0 rgba(166, 227, 161, 0); }
 }
 
-/* Kedip kuning — sedang memeriksa */
+/* Kedip kuning - sedang memeriksa */
 @keyframes pulse-checking {
     0%, 100% { opacity: 1; }
     50%       { opacity: 0.35; }
