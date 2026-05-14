@@ -25,7 +25,7 @@ header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex');
 $page_title = $page_title ?? 'iamsochronically.online';
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -47,6 +47,43 @@ $page_title = $page_title ?? 'iamsochronically.online';
         Anubis dapat memblokir request CSS eksternal yang tidak dikenal.
         readfile() menyisipkan style.css langsung ke dalam HTML.
     -->
+    <!--
+        Deteksi tema — SEBELUM paint agar tidak ada FOUC.
+        Script ini inline dan ringkas, tidak bergantung library.
+    -->
+    <script>
+    (function () {
+        var html  = document.documentElement;
+        var saved = localStorage.getItem('rpl-theme');
+        if (saved === 'light' || saved === 'dark') {
+            html.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            html.setAttribute('data-theme', 'light');
+        } else {
+            html.setAttribute('data-theme', 'dark');
+        }
+    })();
+
+    // Toggle tema — dipanggil tombol di header
+    function toggleTheme() {
+        var html    = document.documentElement;
+        var current = html.getAttribute('data-theme') || 'dark';
+        var next    = current === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('rpl-theme', next);
+        // Perbarui ikon matahari/bulan
+        var icon = document.getElementById('theme-icon');
+        if (icon) icon.className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    }
+
+    // Sinkronkan ikon setelah DOM selesai
+    document.addEventListener('DOMContentLoaded', function () {
+        var icon  = document.getElementById('theme-icon');
+        var theme = document.documentElement.getAttribute('data-theme') || 'dark';
+        if (icon) icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    });
+    </script>
+
     <style>
 <?php readfile(__DIR__ . '/../assets/css/style.css'); ?>
     </style>
@@ -68,11 +105,10 @@ $page_title = $page_title ?? 'iamsochronically.online';
             iamsochronically<span class="brand-dim">.online</span>
         </a>
 
-        <!-- Tombol toggle tema (tidak aktif di Catppuccin — selalu dark) -->
-        <!-- Tetap ada untuk konsistensi UX -->
-        <button class="btn-theme-toggle" id="btn-theme-toggle"
-                title="Dark mode only" aria-label="Tema">
-            <i class="bi bi-moon-stars-fill"></i>
+        <!-- Tombol toggle tema gelap/terang -->
+        <button class="btn-theme-toggle" onclick="toggleTheme()"
+                id="btn-theme-toggle" title="Ganti Tema" aria-label="Ganti tema">
+            <i id="theme-icon" class="bi bi-sun-fill"></i>
         </button>
 
     </div>
