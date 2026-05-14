@@ -1,0 +1,30 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Blokir akses langsung ke file tersembunyi (dotfiles)
+<FilesMatch "^\\.">
+    Require all denied
+</FilesMatch>
+
+# Blokir akses langsung ke file sensitif
+<FilesMatch "\\.(txt|md|log|sql)$">
+    Require all denied
+</FilesMatch>
+
+# ---------------------------------------------------------------
+# ANTI-CRAWLER / ANTI-INDEXER
+# Kirim X-Robots-Tag untuk semua response agar tidak diindeks,
+# bahkan untuk file statis yang tidak melewati PHP.
+# ---------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+</IfModule>
+
+# Blokir bot terkenal di level Apache berdasarkan User-Agent.
+# Bot yang tidak patuh robots.txt mendapat respons 403 Forbidden.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{HTTP_USER_AGENT} (Googlebot|bingbot|Baiduspider|YandexBot|DuckDuckBot|Slurp|Sogou|facebot|ia_archiver|Twitterbot|SemrushBot|AhrefsBot|DotBot|MJ12bot|GPTBot|CCBot|anthropic-ai|Claude-Web|Google-Extended|FacebookBot) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>

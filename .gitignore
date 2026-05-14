@@ -1,0 +1,18 @@
+# .gitignore — Dashboard iamsochronically.online
+
+# Konfigurasi server lokal
+.env
+*.local
+
+# File log
+*.log
+
+# Editor & IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# File OS
+.DS_Store
+Thumbs.db

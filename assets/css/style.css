@@ -1,0 +1,489 @@
+/* =============================================================
+   style.css — Dashboard iamsochronically.online
+   Berisi seluruh gaya kustom aplikasi.
+
+   PENTING: File ini di-include secara inline oleh includes/header.php
+   menggunakan readfile() agar tidak diblokir Anubis proxy.
+   JANGAN dihubungkan sebagai <link rel="stylesheet"> eksternal.
+   ============================================================= */
+
+
+/* ---------------------------------------------------------------
+   1. CSS VARIABLES (DESIGN TOKENS)
+   Mendukung dark mode (default) dan light mode via data-theme
+--------------------------------------------------------------- */
+
+/* Dark Mode — tema default aplikasi */
+:root,
+[data-theme="dark"] {
+    --bg-body:         #0f1726;
+    --bg-card:         #162032;
+    --bg-elevated:     #1c2940;
+
+    --text-primary:    #dce1eb;
+    --text-secondary:  #8a95ad;
+    --text-muted:      #5e6a82;
+
+    --border-color:    #233352;
+    --border-hover:    #2d4068;
+
+    --shadow-sm:  0 1px 4px rgba(0, 0, 0, 0.30);
+    --shadow-md:  0 4px 20px rgba(0, 0, 0, 0.35);
+
+    --accent:        #5b8ec9;
+    --accent-light:  #8ab4e0;
+    --accent-dim:    #2e5a8a;
+    --accent-subtle: rgba(91, 142, 201, 0.10);
+
+    --success:  #5ea87a;
+    --warning:  #c9a84e;
+    --danger:   #c96060;
+
+    --mono-icon:    #8aadd4;
+    --mono-icon-bg: rgba(91, 142, 201, 0.10);
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --transition: all 0.2s ease;
+}
+
+/* Light Mode — diaktifkan melalui tombol toggle tema */
+[data-theme="light"] {
+    --bg-body:         #f0f2f6;
+    --bg-card:         #ffffff;
+    --bg-elevated:     #e8ecf2;
+
+    --text-primary:    #1a2744;
+    --text-secondary:  #4d5c78;
+    --text-muted:      #7d8aa0;
+
+    --border-color:    #cdd4e0;
+    --border-hover:    #b4bed2;
+
+    --shadow-sm:  0 1px 4px rgba(0, 0, 0, 0.06);
+    --shadow-md:  0 4px 16px rgba(0, 0, 0, 0.07);
+
+    --accent:        #1a4a8a;
+    --accent-light:  #2e5a8a;
+    --accent-dim:    #13376a;
+    --accent-subtle: rgba(26, 74, 138, 0.06);
+
+    --success:  #2e7d50;
+    --warning:  #8a6d1e;
+    --danger:   #a03030;
+
+    --mono-icon:    #2e5a8a;
+    --mono-icon-bg: rgba(26, 74, 138, 0.08);
+}
+
+
+/* ---------------------------------------------------------------
+   2. RESET & BASE
+--------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    /* Font Inter dari Google Fonts, fallback ke system font */
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
+    background-color: var(--bg-body) !important;
+    color: var(--text-primary) !important;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+a:hover {
+    color: var(--accent-light);
+}
+
+
+/* ---------------------------------------------------------------
+   3. LAYOUT
+--------------------------------------------------------------- */
+
+/* Area konten utama mengisi ruang tersisa antara header dan footer */
+.main-content {
+    flex: 1;
+    padding: 2.5rem 0;
+}
+
+
+/* ---------------------------------------------------------------
+   4. HEADER SITUS
+   Glassmorphism — tampil di atas konten tanpa navbar penuh
+--------------------------------------------------------------- */
+
+.site-header {
+    background: rgba(15, 23, 38, 0.92);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 0;
+}
+
+/* Sesuaikan warna header saat light mode aktif */
+[data-theme="light"] .site-header {
+    background: rgba(255, 255, 255, 0.94);
+}
+
+.site-header .brand {
+    color: var(--accent) !important;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+.site-header .brand:hover {
+    color: var(--accent-light) !important;
+}
+
+
+/* ---------------------------------------------------------------
+   5. TOMBOL TOGGLE TEMA (bulat, di header)
+--------------------------------------------------------------- */
+
+.btn-theme-toggle {
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--accent) !important;
+    border-radius: 50% !important;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    font-size: 0.95rem;
+    transition: var(--transition);
+    cursor: pointer;
+}
+.btn-theme-toggle:hover {
+    background: var(--border-hover) !important;
+    transform: rotate(15deg);
+}
+
+
+/* ---------------------------------------------------------------
+   6. HERO SECTION (Banner judul dashboard)
+--------------------------------------------------------------- */
+
+.hero-section {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    animation: fadeInUp 0.4s ease-out;
+}
+
+/* Ikon besar di tengah hero */
+.hero-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--accent);
+    border-radius: var(--radius-lg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: #fff;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-md);
+}
+
+.hero-section h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+.hero-section p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+
+/* ---------------------------------------------------------------
+   7. DASHBOARD CARDS (Kartu sprint & tools)
+   Klik pada kartu → buka link subdomain di tab baru
+--------------------------------------------------------------- */
+
+/* Grid responsif: 3 kolom di desktop, 1 kolom di mobile */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+/* Kartu utama — bertindak sebagai <a> sehingga seluruh area klik */
+.dashboard-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-shadow: var(--shadow-sm);
+}
+.dashboard-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    color: inherit;
+}
+
+/* Baris atas: ikon di kiri, label sprint di kanan */
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Kotak ikon di kartu */
+.card-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-md);
+    background: var(--mono-icon-bg);
+    color: var(--mono-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+/* Badge kecil di pojok kanan atas kartu ("Sprint 1", "Database", dll) */
+.card-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    padding: 0.2em 0.6em;
+    border-radius: 4px;
+}
+
+/* Judul besar dan deskripsi kartu */
+.card-body-text h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem;
+}
+.card-body-text p {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Kotak URL subdomain (monospace, berwarna aksen) */
+.card-url {
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-family: 'Courier New', Courier, monospace;
+    word-break: break-all;
+    padding: 0.35rem 0.6rem;
+    background: var(--accent-subtle);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+
+/* ---------------------------------------------------------------
+   8. STATUS INDIKATOR (Online / Offline / Checking)
+   Ditampilkan di bawah URL subdomain setiap kartu
+--------------------------------------------------------------- */
+
+/* Baris status — titik + teks */
+.card-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+/* Titik bulat indikator */
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--text-muted); /* default sebelum status diketahui */
+    transition: background 0.3s ease;
+}
+
+/* Online — titik hijau berdenyut */
+.status-dot.online {
+    background: var(--success);
+    animation: pulse-green 2s infinite;
+}
+
+/* Offline — titik merah statis */
+.status-dot.offline {
+    background: var(--danger);
+}
+
+/* Checking — kedip kuning */
+.status-dot.checking {
+    background: var(--warning);
+    animation: pulse-yellow 1s infinite;
+}
+
+/* Warna teks menyesuaikan status */
+.status-text           { color: var(--text-muted); transition: color 0.3s ease; }
+.status-text.online    { color: var(--success); }
+.status-text.offline   { color: var(--danger); }
+.status-text.checking  { color: var(--warning); }
+
+
+/* ---------------------------------------------------------------
+   9. SECTION DIVIDER (Pemisah "Sprint" vs "Tools")
+--------------------------------------------------------------- */
+
+/* Label bagian dengan garis otomatis di sebelah kanannya */
+.section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 2rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-color);
+}
+
+
+/* ---------------------------------------------------------------
+   10. FOOTER
+--------------------------------------------------------------- */
+
+.site-footer {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    padding: 1.25rem 0;
+    margin-top: auto;
+    transition: background 0.3s ease;
+}
+.footer-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.footer-info { text-align: right; }
+.footer-info p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+.footer-sub {
+    font-size: 0.72rem !important;
+    color: var(--text-muted) !important;
+    margin-top: 0.15rem !important;
+}
+
+
+/* ---------------------------------------------------------------
+   11. ANIMASI
+--------------------------------------------------------------- */
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Denyut hijau — status online */
+@keyframes pulse-green {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(94, 168, 122, 0.6); }
+    50%       { box-shadow: 0 0 0 5px rgba(94, 168, 122, 0); }
+}
+
+/* Kedip kuning — sedang memeriksa */
+@keyframes pulse-yellow {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+}
+
+/* Helper kelas animasi bertahap (jeda 80ms per kartu) */
+.fade-in-delay-1 { animation: fadeInUp 0.35s ease-out 0.08s both; }
+.fade-in-delay-2 { animation: fadeInUp 0.35s ease-out 0.16s both; }
+.fade-in-delay-3 { animation: fadeInUp 0.35s ease-out 0.24s both; }
+.fade-in-delay-4 { animation: fadeInUp 0.35s ease-out 0.32s both; }
+
+
+/* ---------------------------------------------------------------
+   12. RESPONSIVE (Mobile <= 768px)
+--------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+    .main-content    { padding: 1.5rem 0; }
+    .hero-section    { padding: 2rem 1rem 1rem; }
+    .hero-section h1 { font-size: 1.3rem; }
+    .dashboard-grid  { grid-template-columns: 1fr; gap: 1rem; }
+    .dashboard-card  { padding: 1.25rem; }
+    .footer-content  { flex-direction: column; text-align: center; }
+    .footer-info     { text-align: center; }
+}
+
+
+/* ---------------------------------------------------------------
+   13. SCROLLBAR KUSTOM (WebKit only)
+--------------------------------------------------------------- */
+
+::-webkit-scrollbar        { width: 7px; }
+::-webkit-scrollbar-track  { background: var(--bg-elevated); }
+::-webkit-scrollbar-thumb  { background: var(--border-color); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+
+/* ---------------------------------------------------------------
+   14. SELEKSI TEKS
+--------------------------------------------------------------- */
+
+::selection {
+    background: var(--accent-subtle);
+    color: var(--text-primary);
+}
