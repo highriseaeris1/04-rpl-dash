@@ -127,7 +127,7 @@ $page_title = $page_title ?? 'this is a page title';
                     <!-- Brand / nama domain -->
                     <a href="index.php" class="brand" id="site-brand">
                         <i class="bi bi-grid-3x3-gap-fill"></i>
-                        iamsochronically<span class="brand-dim">.online</span>
+                        rpl project<span class="brand-dim">thingy</span>
                     </a>
 
                     <!-- Tombol toggle tema gelap/terang -->
